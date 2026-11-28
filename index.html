@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="An interactive breakpoint debugger for a first-semester Java Student Manager project.">
+  <link rel="canonical" href="https://ferymad.github.io/student-manager-debugger/">
+  <title>Student Manager — Step Through the Code</title>
+  <link rel="stylesheet" href="assets/lesson.css">
+  <link rel="stylesheet" href="assets/debugger.css">
+  <script src="assets/student-manager-traces.js" defer></script>
+  <script src="assets/debugger.js" defer></script>
+  <script src="assets/quiz.js" defer></script>
+</head>
+<body class="debugger-lesson">
+<main class="page">
+
+  <nav class="nav no-print" aria-label="About">
+    <a href="https://github.com/Ferymad/student-manager-debugger">Source on GitHub</a>
+  </nav>
+
+  <p class="lesson-mark">lesson 02 / student manager</p>
+  <h1>Step through the code</h1>
+  <p class="lede">A breakpoint debugger for your project. The numbers are smaller so every step fits on screen; the code and the logic are unchanged.</p>
+
+  <p>Reading code is like watching a magic trick from the back of the room. You see the result, not the hands. This page puts you on stage: press <strong>Step</strong> and watch the JVM build the app one line at a time.</p>
+
+  <p>Two numbers are smaller than the real app: <code>init()</code> seeds <strong>3 students</strong> instead of 100,000, and the growth demo starts with <strong>2 array slots</strong> instead of 10. Everything else — the filenames, the line numbers, the methods, the order of operations — is exactly what runs when you launch the app.</p>
+
+  <dl class="memory-terms">
+    <dt>stack</dt>
+    <dd>The methods currently running. The newest is on top; each card lists its local variables.</dd>
+    <dt>heap</dt>
+    <dd>The objects created by <code>new</code>. <code>Menu@1</code> means “the Menu object with ID 1”.</dd>
+    <dt>reference</dt>
+    <dd>A value like <code>Student@4</code> points at an object. It is not a copy of the object.</dd>
+    <dt>null</dt>
+    <dd>An empty slot, or a variable pointing at nothing.</dd>
+  </dl>
+
+  <p class="small" style="margin-top:1.2rem;">Press <strong>Step</strong> to advance, <strong>Back</strong> to rewind. Click a line number in the code to set a breakpoint, then <strong>Continue</strong> to run to it. <strong>Reset</strong> starts the scenario over. Click inside the debugger first if you want the ← and → keys.</p>
+
+  <div class="dbg-breakout">
+    <section class="dbg" id="debugger" tabindex="0" aria-label="Interactive debugger">
+      <div class="dbg-tabs" id="dbg-tabs" role="tablist" aria-label="Scenarios"></div>
+
+      <div class="dbg-head">
+        <div>
+          <h2 class="dbg-title" id="dbg-title">Startup</h2>
+          <p class="dbg-sub" id="dbg-sub"></p>
+        </div>
+        <span class="dbg-badge" id="dbg-badge"></span>
+      </div>
+
+      <div class="dbg-grid" id="dbg-grid" role="tabpanel" aria-labelledby="dbg-title">
+        <section class="dbg-code-panel" aria-label="Source code">
+          <header class="dbg-code-head">
+            <span class="dbg-file" id="dbg-file">Runner.java</span>
+            <span class="dbg-line-label" id="dbg-line-label"></span>
+            <span class="dbg-code-hint">click a line number to break</span>
+            <button type="button" class="dbg-clear" id="dbg-clear" hidden>clear</button>
+          </header>
+          <div class="dbg-code-scroll" id="dbg-code"></div>
+        </section>
+
+        <div class="dbg-side" id="dbg-side">
+          <section class="dbg-block" aria-labelledby="dbg-heap-title">
+            <h3 id="dbg-heap-title">Heap</h3>
+            <div id="dbg-heap"></div>
+          </section>
+
+          <section class="dbg-block" aria-labelledby="dbg-stack-title">
+            <h3 id="dbg-stack-title">Call stack</h3>
+            <div id="dbg-stack"></div>
+          </section>
+
+          <section class="dbg-block" aria-labelledby="dbg-console-title">
+            <h3 id="dbg-console-title">Console</h3>
+            <pre class="dbg-console" id="dbg-console"></pre>
+          </section>
+
+          <section class="dbg-block" aria-labelledby="dbg-input-title">
+            <h3 id="dbg-input-title">Keyboard input</h3>
+            <div class="dbg-input" id="dbg-input"></div>
+          </section>
+        </div>
+      </div>
+
+      <div class="dbg-consolebar">
+        <div class="dbg-narr" aria-live="polite">
+          <p class="dbg-note" id="dbg-note"></p>
+          <p class="dbg-why" id="dbg-why"></p>
+        </div>
+
+        <div class="dbg-progress"><span id="dbg-progress"></span></div>
+        <div class="dbg-rail" id="dbg-rail" aria-label="Step timeline"></div>
+        <div class="dbg-status" id="dbg-status" role="status"></div>
+
+        <div class="dbg-controls">
+          <span class="dbg-count" id="dbg-count"></span>
+          <button type="button" class="dbg-btn" id="dbg-back">Back</button>
+          <button type="button" class="dbg-btn primary" id="dbg-step">Step</button>
+          <button type="button" class="dbg-btn" id="dbg-continue">Continue</button>
+          <button type="button" class="dbg-btn" id="dbg-reset">Reset</button>
+          <span class="dbg-kbd">← → to step</span>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <p class="small">The URL can hold a state: <code>?scenario=startup&amp;step=17</code> opens Startup at step 17. Useful when you want to ask about one exact moment.</p>
+
+  <p class="dbg-print-note">This debugger is interactive. Open it on screen to step through the trace.</p>
+
+  <h2>What to notice</h2>
+
+  <p>You do not need to remember every state. Five things are worth carrying into the assessment:</p>
+
+  <ul class="notice-list">
+    <li><code>new Menu()</code> is three things in a trench coat: allocate the Menu, run its field initializers (which build the StudentManager and seed the array), then run the constructor body. <code>start()</code> waits until all of that finishes.</li>
+    <li>The array stores references, not copies. <code>student[3] = s</code> writes <code>Student@13</code> into the slot; the object itself stays in the heap.</li>
+    <li><code>add</code> fills the first <code>null</code> and returns immediately. <code>delete</code> sets the matching slot to <code>null</code>, leaving a hole that the next <code>add</code> reuses.</li>
+    <li>When the array is full, <code>getExpandedIndex</code> allocates one twice as big, copies the references, and points the manager at the new array. The old array is unreferenced; the Students are safe.</li>
+    <li><code>getStudentByID</code> returns a reference. <code>println(student)</code> calls the record's generated <code>toString()</code>, which is why the output is readable.</li>
+  </ul>
+
+  <h2>Say it back</h2>
+
+  <p>Close the page and say this in one breath. Then reopen it and check yourself against the Startup tab.</p>
+
+  <div class="script">
+    <p>Execution starts in <code>Runner.main</code>. <code>main</code> creates a <code>Menu</code>; the Menu's <code>sm</code> field creates a <code>StudentManager</code>; its constructor makes a ten-slot array and <code>init</code> fills it; then <code>start</code> prints the menu. Add: the menu builds a Student and <code>StudentManager.add</code> stores it in the first null slot. Find: the store scans slots and compares <code>sid</code>. Delete: the matching slot becomes null. Growth: the full array is replaced by a bigger one, and the references are copied across.</p>
+  </div>
+
+  <section class="quiz" aria-labelledby="quiz-title">
+    <h2 id="quiz-title">Check yourself</h2>
+    <p class="quiz-intro">Answer from memory. Feedback appears as soon as you choose.</p>
+
+    <div class="question">
+      <p class="prompt" id="q1">1. When does <code>m.start()</code> run?</p>
+      <div class="options" role="group" aria-labelledby="q1">
+        <button type="button" data-correct="true">After the Menu constructor</button>
+        <button type="button" data-correct="false">Before the Menu constructor</button>
+        <button type="button" data-correct="false">Inside the Menu constructor</button>
+        <button type="button" data-correct="false">During the StudentManager constructor</button>
+      </div>
+      <p class="feedback" hidden><span class="verdict"></span><code>m.start()</code> is called on Runner.java:6, after <code>new Menu()</code> returns. By then the field initializer has built the StudentManager and seeded the array.</p>
+    </div>
+
+    <div class="question">
+      <p class="prompt" id="q2">2. What does <code>student[i] = s</code> store?</p>
+      <div class="options" role="group" aria-labelledby="q2">
+        <button type="button" data-correct="false">A copy of that Student</button>
+        <button type="button" data-correct="false">The fields of that Student</button>
+        <button type="button" data-correct="true">A reference to that Student</button>
+        <button type="button" data-correct="false">A new array of Students</button>
+      </div>
+      <p class="feedback" hidden><span class="verdict"></span>The array holds references. The assignment copies <code>Student@…</code> into the slot; the object itself stays in the heap.</p>
+    </div>
+
+    <div class="question">
+      <p class="prompt" id="q3">3. What does <code>delete</code> leave in the matching slot?</p>
+      <div class="options" role="group" aria-labelledby="q3">
+        <button type="button" data-correct="false">A copy of Student</button>
+        <button type="button" data-correct="true">A null reference value</button>
+        <button type="button" data-correct="false">The next Student object</button>
+        <button type="button" data-correct="false">An empty Student object</button>
+      </div>
+      <p class="feedback" hidden><span class="verdict"></span><code>delete</code> sets the slot to <code>null</code>. The Student object may still exist, but the array no longer points to it; a later <code>add</code> can reuse the hole.</p>
+    </div>
+
+    <p class="quiz-score" aria-live="polite"></p>
+  </section>
+
+  <h2>Try the real debugger</h2>
+
+  <div class="callout source">
+    <p><strong>In IntelliJ IDEA:</strong> open <code>Runner.java</code>, click the gutter next to line 5 to set a breakpoint, then choose <em>Run → Debug 'Runner.main()'</em>. Use <em>Step Into</em> and <em>Step Over</em> in the Debug toolbar. The real debugger shows the same stack, variables, and objects you just used here.</p>
+    <p><strong>Official guides:</strong> JetBrains' <a href="https://www.jetbrains.com/help/idea/debugging-code.html">Debug code</a> and <a href="https://www.jetbrains.com/help/idea/using-breakpoints.html">Breakpoints</a>.</p>
+  </div>
+
+  <footer class="footer">
+    <p><strong>Found a confusing step?</strong> Note the scenario and step number — for example, “Startup step 17, why is slot 0 occupied?” — and open an issue on the <a href="https://github.com/Ferymad/student-manager-debugger/issues">repository</a>.</p>
+    <p><strong>Source:</strong> <a href="https://github.com/Ferymad/student-manager-debugger">github.com/Ferymad/student-manager-debugger</a></p>
+  </footer>
+
+</main>
+</body>
+</html>
